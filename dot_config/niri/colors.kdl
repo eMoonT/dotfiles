@@ -1,0 +1,26 @@
+layout {
+    focus-ring {
+        width 2
+        active-color "#abc7ff"
+        inactive-color "transparent"
+        urgent-color "#ffb4ab"
+    }
+    shadow {
+        on
+        softness 28
+        spread 6
+        offset x=0 y=0
+        draw-behind-window false
+        color "#abc7ff95"
+        inactive-color "#00000045"
+    }
+    tab-indicator {
+        active-color "#abc7ff"
+        inactive-color "#0253ab"
+        urgent-color "#ffb4ab"
+    }
+    insert-hint {
+        color "#abc7ff80"
+    }
+}
+
