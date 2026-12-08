@@ -28,8 +28,21 @@ niri 用 `include` 把各模块拼起来（见 `config.kdl` 顶部），`__custo
 sudo pacman -S --needed \
   zsh git curl unzip less fzf \
   neovim ripgrep fd tree-sitter-cli nodejs npm python gcc make lazygit \
-  ttf-jetbrains-mono-nerd
+  ttf-jetbrains-mono-nerd zoxide
 ```
+
+## 安装 paru
+```sh
+sudo pacman -S --needed base-devel git 
+git clone https://aur.archlinux.org/paru.git 
+cd paru 
+makepkg -si
+```
+## 安装 noctalia & nyxuri
+```sh
+paru -S noctalia nyxuri
+```
+
 
 | 用途 | 包 | 说明 |
 |---|---|---|

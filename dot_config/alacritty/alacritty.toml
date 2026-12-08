@@ -79,3 +79,6 @@ save_to_clipboard = true
 
 [window]
 opacity = 0.8
+
+#[general]
+#working_directory = "/home/emoon"
