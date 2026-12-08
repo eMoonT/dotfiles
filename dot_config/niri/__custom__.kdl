@@ -39,3 +39,9 @@
 // template bind, rebind that key here to the action you prefer.
 // 注意：niri 只能覆盖键位、不能解绑——想取消模板按键，在这里把它重新绑定
 // 为你想要的动作即可。
+
+// ── Portal 启动环境 ──
+// dbus-daemon 在 niri 创建 wayland-1 之前就起来了，其激活环境里没有显示变量，
+// 导致 xdg-desktop-portal 的 gtk backend 被按需激活时连不上 niri，文件选择器打不开。
+// 在 niri 启动后把显示环境导入 dbus 激活环境即可。
+spawn-at-startup "sh" "-c" "dbus-update-activation-environment WAYLAND_DISPLAY XDG_RUNTIME_DIR XDG_CURRENT_DESKTOP 2>/dev/null"
