@@ -1,0 +1,105 @@
+
+### Added by Zinit's installer
+if [[ ! -f $HOME/.local/share/zinit/zinit.git/zinit.zsh ]]; then
+    print -P "%F{33} %F{220}Installing %F{33}ZDHARMA-CONTINUUM%F{220} Initiative Plugin Manager (%F{33}zdharma-continuum/zinit%F{220})…%f"
+    command mkdir -p "$HOME/.local/share/zinit" && command chmod g-rwX "$HOME/.local/share/zinit"
+    command git clone https://github.com/zdharma-continuum/zinit "$HOME/.local/share/zinit/zinit.git" && \
+        print -P "%F{33} %F{34}Installation successful.%f%b" || \
+        print -P "%F{160} The clone has failed.%f%b"
+fi
+
+source "$HOME/.local/share/zinit/zinit.git/zinit.zsh"
+autoload -Uz _zinit
+(( ${+_comps} )) && _comps[zinit]=_zinit
+
+# Load a few important annexes, without Turbo
+# (this is currently required for annexes)
+zinit light-mode for \
+    zdharma-continuum/zinit-annex-as-monitor \
+    zdharma-continuum/zinit-annex-bin-gem-node \
+    zdharma-continuum/zinit-annex-patch-dl \
+    zdharma-continuum/zinit-annex-rust
+
+### End of Zinit's installer chunk
+
+# load starship
+zinit ice as"command" from"gh-r" \
+          atclone"./starship init zsh > init.zsh; ./starship completions zsh > _starship" \
+          atpull"%atclone" src"init.zsh"
+zinit light starship/starship
+
+# ── 补全系统 ──
+autoload -Uz compinit
+compinit
+
+# ── 插件 ──
+# 补全定义库 + 输入时提示历史命令 + 语法高亮
+zinit light zsh-users/zsh-completions
+zinit light zsh-users/zsh-autosuggestions
+zinit light zsh-users/zsh-syntax-highlighting
+
+# 历史子串搜索（↑↓ 按已输入前缀搜历史）
+zinit ice wait lucid
+zinit light zsh-users/zsh-history-substring-search
+bindkey '^[[A' history-substring-search-up
+bindkey '^[[B' history-substring-search-down
+
+# fzf-tab：Tab 补全菜单用 fzf 选（需装 fzf）
+zinit ice wait lucid
+zinit light Aloxaf/fzf-tab
+
+# 快速目录跳转
+zinit ice lucid wait='1'
+zinit light skywind3000/z.lua
+
+# sudo
+zinit ice lucid wait='1'
+zinit snippet OMZ::plugins/sudo/sudo.plugin.zsh
+
+#目录补全
+zinit ice lucid wait='1'
+zinit snippet OMZ::plugins/zsh-interactive-cd/zsh-interactive-cd.plugin.zsh
+
+## Load OMZ
+zinit snippet OMZ::lib/completion.zsh
+zinit snippet OMZ::lib/history.zsh
+zinit snippet OMZ::lib/key-bindings.zsh
+zinit snippet OMZ::lib/theme-and-appearance.zsh
+
+# vi-mode
+zinit snippet OMZ::plugins/vi-mode/vi-mode.plugin.zsh
+
+## git
+zinit ice lucid wait='1'
+zinit snippet OMZ::plugins/git/git.plugin.zsh
+
+# Vi-Mode
+function zle-keymap-select {
+        if [[ ${KEYMAP} == vicmd ]] || [[ $1 = 'block' ]]; then
+                echo -ne '\e[1 q'
+        elif [[ ${KEYMAP} == main ]] || [[ ${KEYMAP} == viins ]] || [[ ${KEYMAP} = '' ]] || [[ $1 = 'beam' ]]; then
+                echo -ne '\e[5 q'
+  fi
+}
+
+### commond hot
+zsh_stats () {
+  fc -l 1 | awk '{CMD[$2]++;count++;}END { for (a in CMD)print CMD[a] " " CMD[a]/count*100 "% " a;}' | grep -v "./" | column -c3 -s " " -t | sort -nr | nl | head -n20
+}
+
+# fzf
+[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
+
+
+# load zoxide
+eval "$(zoxide init zsh)"
+
+
+# ── 基础设置 ──
+HISTFILE=~/.zsh_history
+HISTSIZE=10000
+SAVEHIST=10000
+setopt HIST_IGNORE_DUPS SHARE_HISTORY INC_APPEND_HISTORY
+
+# 进终端就关闭中文输入法（英文）
+[[ -n "$DISPLAY$WAYLAND_DISPLAY" ]] && fcitx5-remote -c 2>/dev/null
